@@ -16,4 +16,13 @@ public class ThreadJoinUtils {
         }
         catch (Exception ignored) {}
     }
+
+    public static void safeJoin(Thread... threads) {
+        if (threads == null) {
+            return;
+        }
+        for (Thread t : threads) {
+            safeJoin(t);
+        }
+    }
 }
