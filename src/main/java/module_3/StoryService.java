@@ -1,7 +1,11 @@
 package module_3;
 
+import module_2.counter_suite.AtomicCounter;
 import utils.BusyCpuUtil;
+import utils.Logger;
 import utils.ThreadSleepUtil;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 public final class StoryService {
@@ -10,6 +14,7 @@ public final class StoryService {
     private final int editTextMs;
     private final int finalizeMs;
     private final double chanceOfEditingError;
+    private AtomicInteger exceptionCounter = new AtomicInteger(0);
 
     public StoryService(
             int fetchDraftMs,
@@ -33,7 +38,7 @@ public final class StoryService {
             StoryTask task
     ) {
         ThreadSleepUtil.safeSleepWithoutThrow(fetchDraftMs);
-
+        Logger.log("Story task draft with task id: %d has done",task.id());
         return "draft for task: " + task.title();
     }
 
@@ -41,7 +46,9 @@ public final class StoryService {
     public String editText(
             String draft
     ) {
+
         if (Math.random() < chanceOfEditingError) {
+            exceptionCounter.incrementAndGet();
             throw new RuntimeException("editing error");
         }
         BusyCpuUtil.spinOnCpuMillis(editTextMs);
@@ -55,6 +62,14 @@ public final class StoryService {
             String editedText
     ) {
         ThreadSleepUtil.safeSleepWithoutThrow(finalizeMs);
-        return new StoryResult(task.id(), editedText);
+        return StoryResult.of(task.id(), editedText);
+    }
+
+    public int getExceptionCounter() {
+        return exceptionCounter.get();
+    }
+
+    public void setZeroValueForExceptionCounter(){
+        this.exceptionCounter = new AtomicInteger(0);
     }
 }
